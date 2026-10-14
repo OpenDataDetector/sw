@@ -39,7 +39,7 @@ spack:
     - py-jinja2 # for edm4hep + podio
     - py-pyyaml # for edm4hep + podio
 
-    - hepmc3@3.3.0 +rootio
+    - hepmc3@3.3.0 +rootio +python   # pyHepMC3, for python generators (quirk-gen)
 
     # compression libraries that can be used by hepmc3 if configured
     - zstd
@@ -47,7 +47,7 @@ spack:
     - zlib-ng
     - bzip2
 
-    - pythia8@8.313 +hepmc +hepmc3 +lhapdf +gzip
+    - pythia8@8.313 +hepmc +hepmc3 +lhapdf +gzip +python   # import pythia8, for python generators (quirk-gen)
     - geant4@11.3.2 -data
     # - geant4-data
     - fastjet@3.5.0 plugins=cxx
