@@ -1,0 +1,94 @@
+diff --git a/Plugins/EDM4hep/src/EDM4hepUtil.cpp b/Plugins/EDM4hep/src/EDM4hepUtil.cpp
+index c95a09ca7..b957df03c 100644
+--- a/Plugins/EDM4hep/src/EDM4hepUtil.cpp
++++ b/Plugins/EDM4hep/src/EDM4hepUtil.cpp
+@@ -17,6 +17,8 @@
+ #include "ActsPodioEdm/TrackerHitLocalCollection.h"
+ #include "ActsPodioEdm/TrackerHitLocalSimTrackerHitLinkCollection.h"
+ 
++#include <algorithm>
++#include <array>
+ #include <numbers>
+ 
+ #include <edm4hep/EDM4hepVersion.h>
+@@ -103,20 +105,28 @@ SquareMatrix<6> jacobianFromEdm4hep(double tanLambda, double omega, double Bz) {
+   return J;
+ }
+ 
++namespace {
++// EDM4hep index of Parameters::values index (d0, z0, phi, tanLambda, omega, time)
++constexpr std::array<std::size_t, 6> kToEdm4hepIndex = {0, 3, 1, 4, 2, 5};
++
++std::size_t edm4hepPackedIndex(std::size_t i, std::size_t j) {
++  auto [b, a] = std::minmax(kToEdm4hepIndex[i], kToEdm4hepIndex[j]);
++  return a * (a + 1) / 2 + b;
++}
++}  // namespace
++
+ void packCovariance(const SquareMatrix<6>& from, float* to) {
+-  for (int i = 0; i < from.rows(); i++) {
+-    for (int j = 0; j <= i; j++) {
+-      std::size_t k = (i + 1) * i / 2 + j;
+-      to[k] = static_cast<float>(from(i, j));
++  for (std::size_t i = 0; i < 6; i++) {
++    for (std::size_t j = 0; j <= i; j++) {
++      to[edm4hepPackedIndex(i, j)] = static_cast<float>(from(i, j));
+     }
+   }
+ }
+ 
+ void unpackCovariance(const float* from, SquareMatrix<6>& to) {
+-  auto k = [](std::size_t i, std::size_t j) { return (i + 1) * i / 2 + j; };
+-  for (int i = 0; i < to.rows(); i++) {
+-    for (int j = 0; j < to.cols(); j++) {
+-      to(i, j) = from[j <= i ? k(i, j) : k(j, i)];
++  for (std::size_t i = 0; i < 6; i++) {
++    for (std::size_t j = 0; j < 6; j++) {
++      to(i, j) = from[edm4hepPackedIndex(i, j)];
+     }
+   }
+ }
+diff --git a/Tests/UnitTests/Plugins/EDM4hep/ConvertTrackEDM4hepTest.cpp b/Tests/UnitTests/Plugins/EDM4hep/ConvertTrackEDM4hepTest.cpp
+index e5f290a9d..ceaa7cc96 100644
+--- a/Tests/UnitTests/Plugins/EDM4hep/ConvertTrackEDM4hepTest.cpp
++++ b/Tests/UnitTests/Plugins/EDM4hep/ConvertTrackEDM4hepTest.cpp
+@@ -29,7 +29,9 @@
+ #include <numbers>
+ #include <random>
+ 
++#include <edm4hep/Constants.h>
+ #include <edm4hep/TrackCollection.h>
++#include <edm4hep/TrackState.h>
+ 
+ using namespace Acts;
+ using namespace Acts::UnitLiterals;
+@@ -262,6 +264,29 @@ BOOST_AUTO_TEST_CASE(CovariancePacking) {
+   CHECK_CLOSE_ABS(m, m2, 1e-9);
+ }
+ 
++BOOST_AUTO_TEST_CASE(CovariancePackingConvention) {
++  // A pack/unpack round trip cannot see a wrong order: check against EDM4hep.
++  using TP = edm4hep::TrackParams;
++  const std::array<TP, 6> param = {TP::d0,        TP::z0,    TP::phi,
++                                   TP::tanLambda, TP::omega, TP::time};
++  BoundMatrix m;
++  for (int i = 0; i < 6; i++) {
++    for (int j = 0; j < 6; j++) {
++      m(i, j) = 10 * (std::max(i, j) + 1) + std::min(i, j) + 1;
++    }
++  }
++
++  edm4hep::TrackState trackState;
++  EDM4hepUtil::detail::packCovariance(m, trackState.covMatrix.data());
++
++  for (std::size_t i = 0; i < 6; i++) {
++    for (std::size_t j = 0; j < 6; j++) {
++      BOOST_CHECK_EQUAL(trackState.covMatrix.getValue(param[i], param[j]),
++                        static_cast<float>(m(i, j)));
++    }
++  }
++}
++
+ BOOST_AUTO_TEST_CASE(RoundTripTests) {
+   auto trackContainer = std::make_shared<VectorTrackContainer>();
+   auto trackStateContainer = std::make_shared<VectorMultiTrajectory>();

@@ -116,13 +116,13 @@ EOF
 
 {% set python_spec = specs["python"] -%}
 # pyedm4hep + postprocessing packages into spack's Python.
-RUN <<PYINST bash
+RUN --mount=type=bind,source=docker/python_requirements.txt,target=/tmp/python_requirements.txt <<PYINST bash
 set -eux
 base_dir=$(dirname $(find /spack -type d -name "root-*"))
 uv pip install \
     --python "\$base_dir/{{ python_spec.name }}-{{ python_spec.version }}-{{ python_spec.hash }}/bin/python3" \
     --break-system-packages \
-    pyedm4hep pyarrow uproot pandas awkward h5py tqdm pyhepmc psutil polars
+    -r /tmp/python_requirements.txt
 PYINST
 
 # Build ODD v6.0.2 (ACTS +odd variant conflicts with @main at @44.2.0:).
@@ -316,11 +316,16 @@ def main(
 
     template = Template(DOCKERFILE_TEMPLATE)
 
+    # amd64 only (ports.ubuntu.com has no snapshot); tested with ubuntu2404:82
     preparation_script = """if [ -f /etc/os-release ]; then
     . /etc/os-release
     if [ "$ID" = "ubuntu" ]; then
-    apt-get update
-    apt-get install -y \\
+    snapshot=""
+    if [ "$(dpkg --print-architecture)" = "amd64" ]; then
+      snapshot="--snapshot 20260628T221000Z"
+    fi
+    apt-get update $snapshot
+    apt-get install $snapshot -y \\
       ninja-build \\
       ccache \\
       bc \\

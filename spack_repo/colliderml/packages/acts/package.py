@@ -70,6 +70,9 @@ class Acts(CMakePackage, CudaPackage):
         git="https://github.com/murnanedaniel/acts.git",
         commit="5c4c1b583ed6e7bf6f7e734a2001fde673ae8b48",
     )
+    # Covariance order fix as in acts-project/acts#5676
+    patch("acts_edm4hep_covariance_order.patch", when="@44.99.99-colliderml-arrow +edm4hep")
+    patch("colliderml_vertex_links.patch", when="@44.99.99-colliderml-arrow +python")
     version("44.4.0", commit="a05c35a14b39a461925d11de12ccd2da5e38b3d1")
     version("44.3.0", commit="d4c630145d5050dd2edc58f1de0c872caff23dd8")
     version("44.2.0", commit="c3d440eb1e441fcd15995b8af87ea1497e0cc126")

@@ -68,6 +68,10 @@ spack:
 
   repos:
     colliderml: spack_repo/colliderml
+    # spack-packages develop at the sw:pr-8 build (2026-06-28)
+    builtin:
+      git: https://github.com/spack/spack-packages.git
+      commit: d73d9c24ad8f52a7db9af5014ad1d11cfe0e02cc
 
   mirrors:
     cache:
