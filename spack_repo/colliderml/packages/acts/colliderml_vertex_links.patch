@@ -1,41 +1,14 @@
 diff --git a/Python/Examples/CMakeLists.txt b/Python/Examples/CMakeLists.txt
-index fdf978803..91147d7bd 100644
+index fdf978803..69b048c72 100644
 --- a/Python/Examples/CMakeLists.txt
 +++ b/Python/Examples/CMakeLists.txt
-@@ -359,3 +359,33 @@ foreach(f ${py_files})
+@@ -359,3 +359,6 @@ foreach(f ${py_files})
  endforeach()
  
  # Finally copy the python files
-+
-+# ColliderML: VertexTrackLinkWriter, Python module colliderml_vertex_links. Per AMVF vertex it
-+# writes the indices of its tracks in the track container and their weights. Installed next to the
-+# acts package, so `import colliderml_vertex_links` works when the acts python dir is on PYTHONPATH.
-+if(NOT ACTS_BUILD_PYTHON_WHEEL)
-+    pybind11_add_module(
-+        colliderml_vertex_links
-+        src/colliderml/VertexTrackLinkWriter.cpp
-+    )
-+    target_link_libraries(
-+        colliderml_vertex_links
-+        PRIVATE Acts::Core Acts::ExamplesFramework
-+    )
-+    get_filename_component(
-+        _colliderml_python_install_dir
-+        ${_acts_python_install_dir}
-+        DIRECTORY
-+    )
-+    set_target_properties(
-+        colliderml_vertex_links
-+        PROPERTIES
-+            INSTALL_RPATH "${_acts_rpath_origin}/../${CMAKE_INSTALL_LIBDIR}"
-+            LIBRARY_OUTPUT_DIRECTORY ${_python_dir}
-+    )
-+    install(
-+        TARGETS colliderml_vertex_links
-+        DESTINATION ${_colliderml_python_install_dir}
-+    )
-+    add_dependencies(ActsPythonBindings colliderml_vertex_links)
-+endif()
++pybind11_add_module(colliderml_vertex_links src/colliderml/VertexTrackLinkWriter.cpp)
++target_link_libraries(colliderml_vertex_links PRIVATE Acts::Core Acts::ExamplesFramework)
++install(TARGETS colliderml_vertex_links DESTINATION python)
 diff --git a/Python/Examples/src/colliderml/VertexTrackLinkWriter.cpp b/Python/Examples/src/colliderml/VertexTrackLinkWriter.cpp
 new file mode 100644
 index 000000000..9fb48dbd8

@@ -1,7 +1,4 @@
-# Python packages installed with uv into spack's Python in the image (lockfile_to_docker.py).
-# Exact versions of the pr-8 image (sw@sha256:31dc2831..., built 2026-06-28), so a rebuild
-# installs the same set. The packages asked for are pyedm4hep pyarrow uproot pandas awkward
-# h5py tqdm pyhepmc psutil polars; the rest are their dependencies.
+# Versions installed in sw:pr-8 (2026-06-28)
 awkward==2.9.1
 awkward_cpp==53
 backports.zstd==1.6.0

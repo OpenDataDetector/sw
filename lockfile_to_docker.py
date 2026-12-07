@@ -115,8 +115,7 @@ cat /etc/motd
 EOF
 
 {% set python_spec = specs["python"] -%}
-# pyedm4hep + postprocessing packages into spack's Python, exact versions from
-# docker/python_requirements.txt.
+# pyedm4hep + postprocessing packages into spack's Python.
 RUN --mount=type=bind,source=docker/python_requirements.txt,target=/tmp/python_requirements.txt <<PYINST bash
 set -eux
 base_dir=$(dirname $(find /spack -type d -name "root-*"))
@@ -317,10 +316,7 @@ def main(
 
     template = Template(DOCKERFILE_TEMPLATE)
 
-    # On x86_64, the Ubuntu archive snapshot of the pr-8 image build
-    # (2026-06-28), so a rebuild installs the same package versions (bc and
-    # wget are the ones not in the base image). apt maps ports.ubuntu.com
-    # (aarch64) to no snapshot path, so aarch64 uses the live archive.
+    # amd64 only (ports.ubuntu.com has no snapshot); tested with ubuntu2404:82
     preparation_script = """if [ -f /etc/os-release ]; then
     . /etc/os-release
     if [ "$ID" = "ubuntu" ]; then

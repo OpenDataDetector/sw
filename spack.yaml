@@ -68,10 +68,7 @@ spack:
 
   repos:
     colliderml: spack_repo/colliderml
-    # Builtin packages pinned to the spack-packages develop commit that the
-    # pr-8 image (sw@sha256:31dc2831..., 2026-06-28) was concretized against,
-    # so every package other than acts keeps its hash and comes from the
-    # buildcache unchanged.
+    # spack-packages develop at the sw:pr-8 build (2026-06-28)
     builtin:
       git: https://github.com/spack/spack-packages.git
       commit: d73d9c24ad8f52a7db9af5014ad1d11cfe0e02cc
