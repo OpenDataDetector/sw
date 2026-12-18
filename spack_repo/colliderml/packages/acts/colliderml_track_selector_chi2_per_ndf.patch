@@ -1,0 +1,46 @@
+diff --git a/Core/include/Acts/TrackFinding/TrackSelector.hpp b/Core/include/Acts/TrackFinding/TrackSelector.hpp
+index c64c3b2..8bba1f2 100644
+--- a/Core/include/Acts/TrackFinding/TrackSelector.hpp
++++ b/Core/include/Acts/TrackFinding/TrackSelector.hpp
+@@ -107,6 +107,8 @@ class TrackSelector {
+     std::size_t maxSharedHits = std::numeric_limits<std::size_t>::max();
+     /// Maximum chi-squared cut for track selection
+     double maxChi2 = inf;
++    /// Maximum chi2 / nDoF (nDoF = 0 counts as 1); the default inf cuts nothing
++    double maxChi2PerNdf = inf;
+ 
+     /// Whether a reference surface is required for the track
+     /// If false, the parameter cuts are not evaluated
+@@ -363,6 +365,7 @@ inline std::ostream& operator<<(std::ostream& os,
+   printMax("nHoles + nOutliers", cuts.maxHolesAndOutliers);
+   printMax("nSharedHits", cuts.maxSharedHits);
+   printMax("chi2", cuts.maxChi2);
++  printMax("chi2/nDoF", cuts.maxChi2PerNdf);
+   printMin("nMeasurements", cuts.minMeasurements);
+   return os;
+ }
+@@ -498,6 +501,10 @@ bool TrackSelector::isValidTrack(const track_proxy_t& track) const {
+                     cuts.maxHolesAndOutliers) &&
+            checkMax(track.nSharedHits(), cuts.maxSharedHits) &&
+            checkMax(track.chi2(), cuts.maxChi2) &&
++           (cuts.maxChi2PerNdf == inf ||
++            checkMax(static_cast<double>(track.chi2()) /
++                         std::max(track.nDoF(), 1u),
++                     cuts.maxChi2PerNdf)) &&
+            cuts.measurementCounter.isValidTrack(track);
+   };
+ 
+diff --git a/Python/Core/src/TrackFinding.cpp b/Python/Core/src/TrackFinding.cpp
+index 9e40495..630f67f 100644
+--- a/Python/Core/src/TrackFinding.cpp
++++ b/Python/Core/src/TrackFinding.cpp
+@@ -87,7 +87,8 @@ void addTrackFinding(py::module_& m) {
+                          timeMax, phiMin, phiMax, etaMin, etaMax, absEtaMin,
+                          absEtaMax, ptMin, ptMax, minMeasurements, maxHoles,
+                          maxOutliers, maxHolesAndOutliers, maxSharedHits,
+-                         maxChi2, measurementCounter, requireReferenceSurface);
++                         maxChi2, maxChi2PerNdf, measurementCounter,
++                         requireReferenceSurface);
+ 
+       pythonRangeProperty(c, "loc0", &Config::loc0Min, &Config::loc0Max);
+       pythonRangeProperty(c, "loc1", &Config::loc1Min, &Config::loc1Max);

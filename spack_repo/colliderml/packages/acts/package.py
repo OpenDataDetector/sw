@@ -73,6 +73,8 @@ class Acts(CMakePackage, CudaPackage):
     # Covariance order fix as in acts-project/acts#5676
     patch("acts_edm4hep_covariance_order.patch", when="@44.99.99-colliderml-arrow +edm4hep")
     patch("colliderml_vertex_links.patch", when="@44.99.99-colliderml-arrow +python")
+    # TrackSelector.Config.maxChi2PerNdf: chi2 / max(nDoF, 1) cut, default inf (no cut, outputs unchanged)
+    patch("colliderml_track_selector_chi2_per_ndf.patch", when="@44.99.99-colliderml-arrow")
     version("44.4.0", commit="a05c35a14b39a461925d11de12ccd2da5e38b3d1")
     version("44.3.0", commit="d4c630145d5050dd2edc58f1de0c872caff23dd8")
     version("44.2.0", commit="c3d440eb1e441fcd15995b8af87ea1497e0cc126")
