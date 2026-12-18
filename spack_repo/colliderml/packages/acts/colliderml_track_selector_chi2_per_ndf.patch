@@ -1,17 +1,18 @@
 diff --git a/Core/include/Acts/TrackFinding/TrackSelector.hpp b/Core/include/Acts/TrackFinding/TrackSelector.hpp
-index c64c3b2..8bba1f2 100644
+index c64c3b2..ef59383 100644
 --- a/Core/include/Acts/TrackFinding/TrackSelector.hpp
 +++ b/Core/include/Acts/TrackFinding/TrackSelector.hpp
-@@ -107,6 +107,8 @@ class TrackSelector {
-     std::size_t maxSharedHits = std::numeric_limits<std::size_t>::max();
-     /// Maximum chi-squared cut for track selection
-     double maxChi2 = inf;
+@@ -116,6 +116,9 @@ class TrackSelector {
+     /// Counter for geometry-specific measurement requirements
+     MeasurementCounter measurementCounter;
+ 
 +    /// Maximum chi2 / nDoF (nDoF = 0 counts as 1); the default inf cuts nothing
 +    double maxChi2PerNdf = inf;
++
+     // Helper factory functions to produce a populated config object more
+     // conveniently
  
-     /// Whether a reference surface is required for the track
-     /// If false, the parameter cuts are not evaluated
-@@ -363,6 +365,7 @@ inline std::ostream& operator<<(std::ostream& os,
+@@ -363,6 +366,7 @@ inline std::ostream& operator<<(std::ostream& os,
    printMax("nHoles + nOutliers", cuts.maxHolesAndOutliers);
    printMax("nSharedHits", cuts.maxSharedHits);
    printMax("chi2", cuts.maxChi2);
@@ -19,13 +20,13 @@ index c64c3b2..8bba1f2 100644
    printMin("nMeasurements", cuts.minMeasurements);
    return os;
  }
-@@ -498,6 +501,10 @@ bool TrackSelector::isValidTrack(const track_proxy_t& track) const {
+@@ -498,6 +502,10 @@ bool TrackSelector::isValidTrack(const track_proxy_t& track) const {
                      cuts.maxHolesAndOutliers) &&
             checkMax(track.nSharedHits(), cuts.maxSharedHits) &&
             checkMax(track.chi2(), cuts.maxChi2) &&
 +           (cuts.maxChi2PerNdf == inf ||
 +            checkMax(static_cast<double>(track.chi2()) /
-+                         std::max(track.nDoF(), 1u),
++                         std::max<unsigned int>(track.nDoF(), 1u),
 +                     cuts.maxChi2PerNdf)) &&
             cuts.measurementCounter.isValidTrack(track);
    };
